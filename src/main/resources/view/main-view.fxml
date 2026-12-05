@@ -2,18 +2,18 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="720.0" prefWidth="1120.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="720.0" prefWidth="1120.0" stylesheets="@estilo.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
    <top>
-      <VBox prefHeight="60.0" prefWidth="600.0" spacing="6.0" BorderPane.alignment="TOP_LEFT">
+      <VBox alignment="CENTER" prefHeight="60.0" prefWidth="600.0" spacing="6.0">
          <children>
             <Label text="Tecno Rescate" />
             <Label text="Orden Recuperacion" />
@@ -27,36 +27,52 @@
       <Label fx:id="lblEstado" text="Hola!" BorderPane.alignment="TOP_LEFT" />
    </bottom>
    <center>
-      <HBox prefHeight="100.0" prefWidth="200.0" spacing="12.0">
+      <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0" BorderPane.alignment="CENTER">
          <children>
-            <VBox prefHeight="610.0" prefWidth="252.0" spacing="12.0">
-               <children>
-                  <Label text="Buscar" />
-                  <TextField fx:id="txtBuscar" promptText="Ej: REC-001 o Nombre" />
-                  <HBox prefHeight="100.0" prefWidth="200.0" spacing="10.0">
-                     <children>
-                        <Button mnemonicParsing="false" text="Actualizar" />
-                        <Button mnemonicParsing="false" text="Eliminar" />
-                        <Button mnemonicParsing="false" text="LImpiar" />
-                     </children>
-                  </HBox>
-               </children></VBox>
-            <VBox prefHeight="644.0" prefWidth="854.0">
+            <VBox prefHeight="644.0" prefWidth="854.0" spacing="10.0">
                <children>
                   <HBox prefHeight="60.0" prefWidth="854.0">
                      <children>
                         <Label text="Catalogo de ordenes" />
-                        <Region prefHeight="30.0" prefWidth="638.0" />
-                        <Button mnemonicParsing="false" text="Agregar" />
                      </children>
                   </HBox>
-                  <TableView nodeOrientation="LEFT_TO_RIGHT" prefHeight="644.0" prefWidth="877.0">
+                  <HBox prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+                     <children>
+                        <VBox prefHeight="200.0" prefWidth="100.0" spacing="10.0">
+                           <children>
+                              <Button mnemonicParsing="false" text="Actualizar" />
+                              <Button mnemonicParsing="false" text="Eliminar" />
+                           </children>
+                        </VBox>
+                        <VBox prefHeight="200.0" prefWidth="100.0" spacing="10.0">
+                           <children>
+                              <Button mnemonicParsing="false" text="Agregar" />
+                              <Button mnemonicParsing="false" text="LImpiar" />
+                           </children>
+                        </VBox>
+                        <VBox prefHeight="610.0" prefWidth="252.0" spacing="12.0">
+                           <children>
+                              <Label text="Buscar" />
+                              <TextField fx:id="txtBuscar" promptText="Ej: REC-001 o Nombre" />
+                              <VBox prefHeight="200.0" prefWidth="100.0" />
+                           </children>
+                        </VBox>
+                        <HBox prefHeight="64.0" prefWidth="372.0">
+                           <children>
+                              <Label text="mostrar" />
+                              <ComboBox prefWidth="150.0" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </HBox>
+                  <TableView nodeOrientation="LEFT_TO_RIGHT" prefHeight="644.0" prefWidth="1132.0">
                     <columns>
-                      <TableColumn prefWidth="177.0" text="Codigo" />
-                      <TableColumn prefWidth="139.0" text="Tipo" />
-                        <TableColumn prefWidth="212.0" text="Entidad relacionada" />
-                        <TableColumn prefWidth="163.0" text="Estado" />
-                        <TableColumn prefWidth="162.0" text="Valor calculado" />
+                      <TableColumn maxWidth="120.0" prefWidth="120.0" text="Codigo" />
+                      <TableColumn maxWidth="120.0" prefWidth="120.0" text="Tipo" />
+                        <TableColumn maxWidth="181.0" prefWidth="152.0" text="Entidad relacionada" />
+                        <TableColumn maxWidth="120.0" prefWidth="120.0" text="Estado" />
+                        <TableColumn maxWidth="120.0" prefWidth="120.0" text="Valor calculado" />
+                        <TableColumn prefWidth="258.0" text="Resumen" />
                     </columns>
                   </TableView>
                   <Label text="Seleccione una fila para modificar o eliminar" />
