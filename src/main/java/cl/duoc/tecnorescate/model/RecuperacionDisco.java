@@ -15,7 +15,11 @@ public final class RecuperacionDisco extends OrdenRecuperacion implements Resumi
     }
 
     public void setGigabyte(int gigabyte) {
-        this.gigabyte = gigabyte;
+        if(gigabyte >= 1 && gigabyte<=500){
+            this.gigabyte = gigabyte;
+        }else{
+            throw new IllegalArgumentException("Cantidad de gigabytes no válida.");
+        }
     }
 
     public boolean isPrioridad() {
@@ -26,13 +30,26 @@ public final class RecuperacionDisco extends OrdenRecuperacion implements Resumi
         this.prioridad = prioridad;
     }
 
+    private int obtenerTarifa(){
+        if (this.isPrioridad()){
+            return 150;
+        }
+        return 50;
+    }
+    private String obtenerPrioridad(){
+        if (this.isPrioridad()){
+            return "Urgente";
+        }
+        return "Normal";
+    }
+
     @Override
     public double calcularValor() {
-        return 0;
+        return this.getCantidadEquipos()*this.getGigabyte()*this.obtenerTarifa();
     }
 
     @Override
     public String obtenerResumen() {
-        return "";
+        return "Gigabites: "+this.getGigabyte() + ", " +"Prioridad: " + this.obtenerPrioridad();
     }
 }
