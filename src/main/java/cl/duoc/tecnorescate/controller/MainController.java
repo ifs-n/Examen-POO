@@ -9,6 +9,7 @@ import javafx.collections.*;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 public class MainController {
     @FXML
@@ -38,9 +39,8 @@ public class MainController {
     @FXML
     private void initialize(){
         cmbTipos.getItems().addAll("Todos","Recuperacion Disco","Recuperacion Memoria");
-        cmbTipos.getSelectionModel().selectFirst();
-        cmbTipos.setOnAction(e -> actualizarMostrar());
-        actualizarMostrar();
+        cmbTipos.setValue("Todos");
+        configBuscador();
         clmCodigo.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getCodigo()));
         clmEntidad.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getSolicitante().getNombre()));
         clmEstado.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getEstado()));
@@ -61,27 +61,33 @@ public class MainController {
 
     }
 
-    private void actualizarMostrar(){
-
-    }
 
     private void mostrar(OrdenRecuperacion v){
 
     }
 
-    private void buscador(){
+    private void configBuscador(){
         listaFiltrada = new FilteredList<>(listaMaestra, orden -> true);
         tabla.setItems(listaFiltrada);
-        txtBuscar.textProperty().addListener((observable,valorAnterior,valorNuevo) ->{
-            listaFiltrada.setPredicate(orden ->{
-                if (valorNuevo == null || valorNuevo.trim().isEmpty()) {
-                    return true;
-                }
-                String filtro = valorNuevo.toLowerCase().trim();
-                String codigoEntidad = orden.getSolicitante().getCodigo().toLowerCase();
-                String nombreEntidad = orden.getSolicitante().getNombre().toLowerCase();
-                return codigoEntidad.contains(filtro) || nombreEntidad.contains(filtro);
-            });
+        txtBuscar.textProperty().addListener((obs,anterior,nuevo) -> aplicarBuscador());
+        cmbTipos.valueProperty().addListener((obs,anterior,nuevo) -> aplicarBuscador());
+    }
+
+    private void aplicarBuscador() {
+        String textoBusqueda = (txtBuscar.getText() == null) ? "" : txtBuscar.getText().toLowerCase().trim();
+        String tipoSeleccion = (cmbTipos.getValue() == null) ? "" : cmbTipos.getValue();
+        listaFiltrada.setPredicate(orden ->{
+            boolean coincideTipo = switch (tipoSeleccion){
+                case "Recuperacion Disco" -> orden instanceof RecuperacionDisco;
+                case "Recuperacion Memoria" -> orden instanceof RecuperacionMemoria;
+                default -> true;
+            };
+            if (!coincideTipo){
+                return false;
+            }
+            String codigoEntidad = orden.getSolicitante().getCodigo().toLowerCase();
+            String nombreEntidad = orden.getSolicitante().getNombre().toLowerCase();
+            return  codigoEntidad.contains(textoBusqueda) || nombreEntidad.contains(textoBusqueda);
         });
     }
 
