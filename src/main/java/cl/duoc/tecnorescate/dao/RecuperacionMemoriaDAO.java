@@ -56,7 +56,6 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
                         entrega
                 );
 
-                // orden.setNombreSolicitante(nombreSolicitante);
 
                 lista.add(orden);
             }
@@ -88,8 +87,6 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
             ) VALUES (?, ?, ?)
             """;
 
-        // nuevamente, hay que agregar el query para la tabla solicitante, pero se agrega después
-
         String entregaTexto = orden.isEntrega() ? "copia física" : "digital";
 
         try (Connection conn = ConexionBD.getConnection()) {
@@ -98,7 +95,6 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
             try (PreparedStatement psOrden = conn.prepareStatement(sqlOrden);
                  PreparedStatement psMemoria = conn.prepareStatement(sqlMemoria)) {
 
-                // 1. Insertar en OrdenRecuperacion
                 psOrden.setString(1, orden.getCodigo());
                 psOrden.setString(2, orden.getDescripcion());
                 psOrden.setInt(3, orden.getCantidadEquipos());
@@ -106,7 +102,6 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
                 psOrden.setString(5, orden.getSolicitante());
                 psOrden.executeUpdate();
 
-                // 2. Insertar en RecuperacionMemoria
                 psMemoria.setString(1, orden.getCodigo());
                 psMemoria.setString(2, orden.getMedio());
                 psMemoria.setString(3, entregaTexto);
@@ -160,7 +155,6 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
             try (PreparedStatement psOrden = conn.prepareStatement(sqlOrden);
                  PreparedStatement psMemoria = conn.prepareStatement(sqlMemoria)) {
 
-                // 1. Actualizar OrdenRecuperacion
                 psOrden.setString(1, orden.getDescripcion());
                 psOrden.setInt(2, orden.getCantidadEquipos());
                 psOrden.setString(3, orden.getEstado());
@@ -168,7 +162,6 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
                 psOrden.setString(5, orden.getCodigo());
                 psOrden.executeUpdate();
 
-                // 2. Actualizar RecuperacionMemoria
                 psMemoria.setString(1, orden.getMedio());
                 psMemoria.setString(2, entregaTexto);
                 psMemoria.setString(3, orden.getCodigo());
@@ -300,8 +293,6 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
                             medio,
                             entrega
                     );
-
-                    // orden.setNombreSolicitante(nombreSolicitante);
 
                     resultados.add(orden);
                 }
