@@ -49,6 +49,11 @@ public final class RecuperacionDisco extends OrdenRecuperacion implements Resumi
     }
 
     @Override
+    public String getTipo() {
+        return "Recuperacion Disco";
+    }
+
+    @Override
     public String obtenerResumen() {
         return "Gigabites: "+this.getGigabyte() + ", " +"Prioridad: " + this.obtenerPrioridad();
     }

@@ -17,33 +17,33 @@
             <HBox alignment="CENTER" spacing="10.0">
                <children>
                   <Label text="Solicitante" />
-                  <ComboBox prefWidth="150.0" />
+                  <ComboBox fx:id="cmbSolicitud" prefWidth="150.0" />
                </children>
             </HBox>
             <Label layoutX="274.0" layoutY="26.0" text="Codigo" />
-            <TextField />
+            <TextField fx:id="txtCodigo" />
             <Label layoutX="296.0" layoutY="146.0" text="Nombre" />
-            <TextField />
+            <TextField fx:id="txtNombre" />
             <Label text="Correo" />
-            <TextField />
+            <TextField fx:id="txtCorreo" />
             <Label layoutX="296.0" layoutY="106.0" text="Descripcion" />
-            <TextField layoutX="10.0" layoutY="82.0" />
+            <TextField fx:id="txtDescripcion" layoutX="10.0" layoutY="82.0" />
             <Label text="Cantidad de equipos" />
-            <TextField />
+            <TextField fx:id="txtCantidad" />
             <HBox alignment="CENTER" spacing="10.0">
                <children>
                   <Label text="Estado" />
-                  <ComboBox prefWidth="150.0" />
+                  <ComboBox fx:id="cmbEstado" prefWidth="150.0" />
                   <Label text="Tipo" />
-                  <ComboBox prefWidth="150.0" />
+                  <ComboBox fx:id="cmbTipo" prefWidth="150.0" />
                </children>
             </HBox>
             <Label text="Gigabytes o medio" />
-            <TextField />
+            <TextField fx:id="txtResumen1" />
             <Label text="Prioridad o entrega" />
-            <TextField />
+            <TextField fx:id="txtResumen2" />
             <Button fx:id="btRegistrar" mnemonicParsing="false" text="Registrar" />
-            <Label text="Mensaje de si se logro o no" />
+            <Label fx:id="lblMensaje" text="Mensaje de si se logro o no" />
          </children>
       </VBox>
    </center>

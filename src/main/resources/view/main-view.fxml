@@ -60,19 +60,19 @@
                         <HBox prefHeight="64.0" prefWidth="372.0">
                            <children>
                               <Label text="mostrar" />
-                              <ComboBox prefWidth="150.0" />
+                              <ComboBox fx:id="cmbTipos" prefWidth="150.0" />
                            </children>
                         </HBox>
                      </children>
                   </HBox>
-                  <TableView nodeOrientation="LEFT_TO_RIGHT" prefHeight="644.0" prefWidth="1132.0">
+                  <TableView fx:id="tabla" nodeOrientation="LEFT_TO_RIGHT" prefHeight="644.0" prefWidth="1132.0">
                     <columns>
-                      <TableColumn maxWidth="120.0" prefWidth="120.0" text="Codigo" />
-                      <TableColumn maxWidth="120.0" prefWidth="120.0" text="Tipo" />
-                        <TableColumn maxWidth="181.0" prefWidth="152.0" text="Entidad relacionada" />
-                        <TableColumn maxWidth="120.0" prefWidth="120.0" text="Estado" />
-                        <TableColumn maxWidth="120.0" prefWidth="120.0" text="Valor calculado" />
-                        <TableColumn prefWidth="258.0" text="Resumen" />
+                      <TableColumn fx:id="clmCodigo" maxWidth="120.0" prefWidth="120.0" text="Codigo" />
+                      <TableColumn fx:id="clmTipo" maxWidth="120.0" prefWidth="120.0" text="Tipo" />
+                        <TableColumn fx:id="clmEntidad" maxWidth="181.0" prefWidth="152.0" text="Entidad relacionada" />
+                        <TableColumn fx:id="clmEstado" maxWidth="120.0" prefWidth="120.0" text="Estado" />
+                        <TableColumn fx:id="clmValor" maxWidth="120.0" prefWidth="120.0" text="Valor calculado" />
+                        <TableColumn fx:id="clmResumen" prefWidth="258.0" text="Resumen" />
                     </columns>
                   </TableView>
                   <Label text="Seleccione una fila para modificar o eliminar" />
