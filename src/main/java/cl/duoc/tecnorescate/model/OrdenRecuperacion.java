@@ -5,9 +5,9 @@ public abstract class OrdenRecuperacion {
     private String descripcion;
     private int cantidadEquipos;
     private String estado;
-    private int solicitante;
+    private String solicitante;
 
-    public OrdenRecuperacion(String codigo, String descripcion, int cantidadEquipos, String estado, int solicitante) {
+    public OrdenRecuperacion(String codigo, String descripcion, int cantidadEquipos, String estado, String solicitante) {
         this.codigo = codigo;
         this.descripcion = descripcion;
         this.cantidadEquipos = cantidadEquipos;
@@ -47,11 +47,11 @@ public abstract class OrdenRecuperacion {
         this.estado = estado;
     }
 
-    public int getSolicitante() {
+    public String getSolicitante() {
         return solicitante;
     }
 
-    public void setSolicitante(int solicitante) {
+    public void setSolicitante(String solicitante) {
         this.solicitante = solicitante;
     }
 
