@@ -56,7 +56,7 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
                         prioridad
                 );
 
-                // creo que esto no hará nada por ahora pero lo dejo por si acaso orden.setNombreSolicitante(nombreSolicitante);
+
                 lista.add(orden);
             }
         }catch (SQLException e){
@@ -84,7 +84,7 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
                 prioridad
             ) VALUES (?, ?, ?)
             """;
-        // vamos a tener que insertar los datos en solicitante tambien 😩😩😩😩😩😩
+
         String prioridadTexto = orden.isPrioridad() ? "urgente" : "normal";
 
         try (Connection conn = ConexionBD.getConnection()) {
@@ -104,7 +104,7 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
                 psDisco.setInt(2, orden.getGigabyte());
                 psDisco.setString(3, prioridadTexto);
                 psDisco.executeUpdate();
-                // por aca igual, meter los datos a la tabla solicitante 😩😩😩😩😩
+
                 conn.commit();
 
             } catch (SQLException e) {
@@ -205,11 +205,9 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
             try (PreparedStatement psDisco = conn.prepareStatement(sqlDisco);
                  PreparedStatement psOrden = conn.prepareStatement(sqlOrden)) {
 
-                // 1. Eliminar primero de la tabla hija (RecuperacionDisco)
                 psDisco.setString(1, orden.getCodigo());
                 psDisco.executeUpdate();
 
-                // 2. Eliminar luego de la tabla padre (OrdenRecuperacion)
                 psOrden.setString(1, orden.getCodigo());
                 psOrden.executeUpdate();
 
@@ -291,8 +289,6 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
                             gigabyte,
                             prioridad
                     );
-
-                    // orden.setNombreSolicitante(nombreSolicitante);
 
                     resultados.add(orden);
                 }
