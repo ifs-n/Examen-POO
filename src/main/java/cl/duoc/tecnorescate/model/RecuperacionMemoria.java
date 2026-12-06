@@ -6,7 +6,7 @@ public final class RecuperacionMemoria extends OrdenRecuperacion implements Resu
     private String medio;
     private boolean entrega;
 
-    public RecuperacionMemoria(String codigo, String descripcion, int cantidadEquipos, String estado, int solicitante, String medio, boolean entrega) {
+    public RecuperacionMemoria(String codigo, String descripcion, int cantidadEquipos, String estado, String solicitante, String medio, boolean entrega) {
         super(codigo, descripcion, cantidadEquipos, estado, solicitante);
         this.medio = medio;
         this.entrega = entrega;

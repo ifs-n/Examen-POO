@@ -4,7 +4,7 @@ public final class RecuperacionDisco extends OrdenRecuperacion implements Resumi
     private int gigabyte;
     private boolean prioridad;
 
-    public RecuperacionDisco(String codigo, String descripcion, int cantidadEquipos, String estado, int solicitante, int gigabyte, boolean prioridad) {
+    public RecuperacionDisco(String codigo, String descripcion, int cantidadEquipos, String estado, String solicitante, int gigabyte, boolean prioridad) {
         super(codigo, descripcion, cantidadEquipos, estado, solicitante);
         this.gigabyte = gigabyte;
         this.prioridad = prioridad;
