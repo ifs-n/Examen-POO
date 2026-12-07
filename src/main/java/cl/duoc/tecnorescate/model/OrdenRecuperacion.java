@@ -56,5 +56,7 @@ public abstract class OrdenRecuperacion {
     }
 
     public abstract double calcularValor();
+
+    public abstract String getTipo();
 }
 

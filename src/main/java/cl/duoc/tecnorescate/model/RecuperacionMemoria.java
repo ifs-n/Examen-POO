@@ -60,6 +60,11 @@ public final class RecuperacionMemoria extends OrdenRecuperacion implements Resu
     }
 
     @Override
+    public String getTipo() {
+        return "Recuperacion Memoria";
+    }
+
+    @Override
     public String obtenerResumen() {
 
         return "Medio: "+ this.getMedio() + ", "+"Entrega: " + this.tipoMedio();
