@@ -224,7 +224,6 @@ public class MainController {
                 return;
             }
 
-            // Reemplaza los dos if/instanceof de los DAOs por una sola llamada:
             repository.eliminar(v);
 
             cargar();
