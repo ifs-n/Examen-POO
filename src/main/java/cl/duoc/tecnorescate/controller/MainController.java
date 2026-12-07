@@ -2,11 +2,18 @@ package cl.duoc.tecnorescate.controller;
 import cl.duoc.tecnorescate.connection.ConexionBD;
 import cl.duoc.tecnorescate.model.*;
 import cl.duoc.tecnorescate.dao.*;
+import cl.duoc.tecnorescate.repository.OrdenRepository;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.collections.*;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -27,16 +34,16 @@ public class MainController {
     private ComboBox<String> cmbTipos;
 
     @FXML
-    private Label lblEstado;
+    private Label lblEstado, lblTotalSolicitudes, lblSumaValores;
 
     @FXML
     private TextField txtBuscar;
 
-    private final RecuperacionDiscoDAO daoDisco = new RecuperacionDiscoDAO();
-    private final RecuperacionMemoriaDAO daoMemoria = new RecuperacionMemoriaDAO();
-
     private final ObservableList<OrdenRecuperacion> listaMaestra = FXCollections.observableArrayList();
     private FilteredList<OrdenRecuperacion> listaFiltrada;
+    private final OrdenRepository repository = new OrdenRepository();
+    private Map<String, String> nombresSolicitantes = new HashMap<>();
+    private Map<String, Double> valoresFinales = new HashMap<>();
 
 
 
@@ -45,6 +52,7 @@ public class MainController {
         cmbTipos.getItems().addAll("Todos","Recuperacion Disco","Recuperacion Memoria");
         cmbTipos.setValue("Todos");
         configBuscador();
+        configurarEstilosFilas();
         clmCodigo.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getCodigo()));
         clmEntidad.setCellValueFactory(d -> {
             String cod = d.getValue().getSolicitante();
@@ -59,11 +67,31 @@ public class MainController {
             return new SimpleStringProperty("");
         });
         clmTipo.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getTipo()));
-        clmValor.setCellValueFactory(d -> new javafx.beans.property.SimpleDoubleProperty(d.getValue().calcularValor()));
+        clmValor.setCellValueFactory(d -> new SimpleDoubleProperty(
+                valoresFinales.getOrDefault(d.getValue().getCodigo(), d.getValue().calcularValor())
+        ));
         cargar();
     }
 
-    private Map<String, String> nombresSolicitantes = new HashMap<>();
+    private void configurarEstilosFilas() {
+        tabla.setRowFactory(tv -> new TableRow<>() {
+            @Override
+            protected void updateItem(OrdenRecuperacion item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || item.getEstado() == null) {
+                    setStyle("");
+                } else {
+                    switch (item.getEstado().toLowerCase()) {
+                        case "pendiente" -> setStyle("-fx-background-color: #FFF3CD;");
+                        case "en proceso" -> setStyle("-fx-background-color: #CCE5FF;");
+                        case "finalizada" -> setStyle("-fx-background-color: #D4EDDA;");
+                        default -> setStyle("");
+                    }
+                }
+            }
+        });
+    }
+
 
     private void configBuscador(){
         listaFiltrada = new FilteredList<>(listaMaestra, orden -> true);
@@ -99,28 +127,84 @@ public class MainController {
 
     private void cargar(){
         try {
-            nombresSolicitantes = obtenerMapaSolicitantes();
-            List<OrdenRecuperacion> todasLasOrdenes = new ArrayList<>();
-            todasLasOrdenes.addAll(daoDisco.listar());
-            todasLasOrdenes.addAll(daoMemoria.listar());
-            todasLasOrdenes.sort(Comparator.comparing(OrdenRecuperacion::getCodigo));
+            nombresSolicitantes.clear();
+            for (Solicitante s : repository.listarSolicitantes()) {
+                nombresSolicitantes.put(s.getCodigo(), s.getNombre());
+            }
+
+            List<OrdenRecuperacion> todasLasOrdenes = repository.listarTodas();
+            valoresFinales.clear();
+            for (OrdenRecuperacion o : todasLasOrdenes) {
+                valoresFinales.put(o.getCodigo(), repository.calcularValorFinal(o));
+            }
             listaMaestra.setAll(todasLasOrdenes);
+            tabla.refresh();
+
+            actualizarResumenTotales(todasLasOrdenes);
         } catch (Exception e){
             error(e);
         }
     }
 
-    private Map<String, String> obtenerMapaSolicitantes() throws SQLException {
-        Map<String, String> mapa = new HashMap<>();
-        String sql = "SELECT codigo, nombre FROM Solicitante";
-        try (Connection conn = ConexionBD.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                mapa.put(rs.getString("codigo"), rs.getString("nombre"));
-            }
+    private void actualizarResumenTotales(List<OrdenRecuperacion> ordenes) {
+
+        int cantidadSolicitudes = ordenes.size();
+
+        double sumaValores = valoresFinales.values().stream()
+                .mapToDouble(Double::doubleValue)
+                .sum();
+
+        lblTotalSolicitudes.setText("Total solicitudes: " + cantidadSolicitudes);
+        lblSumaValores.setText(String.format("Valor total: $%,.0f", sumaValores));
+    }
+
+
+
+    @FXML
+    private void agregar(){
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/registro-solicitud.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.setTitle("Nueva Solicitud de Recuperación");
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(tabla.getScene().getWindow());
+            stage.setScene(new Scene(root));
+            stage.showAndWait();
+            cargar();
+            lblEstado.setText("Tabla actualizada.");
+
+        } catch (Exception e){
+            error(e);
         }
-        return mapa;
+    }
+
+    @FXML
+    private void editar(){
+        try {
+            OrdenRecuperacion seleccionada = tabla.getSelectionModel().getSelectedItem();
+            if (seleccionada == null) {
+                throw new IllegalArgumentException("Seleccione una solicitud para editar");
+            }
+            if ("Finalizada".equalsIgnoreCase(seleccionada.getEstado())) {
+                throw new IllegalStateException("R1: Una solicitud Finalizada no puede editarse.");
+            }
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/registro-solicitud.fxml"));
+            Parent root = loader.load();
+            ControllerSolicitudes ctrlSecundario = loader.getController();
+            ctrlSecundario.cargarOrdenParaEditar(seleccionada);
+
+            Stage stage = new Stage();
+            stage.setTitle("Editar Solicitud");
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(tabla.getScene().getWindow());
+            stage.setScene(new Scene(root));
+            stage.showAndWait();
+            cargar();
+        } catch (Exception e){
+            error(e);
+        }
     }
 
     @FXML
@@ -128,6 +212,9 @@ public class MainController {
         try {
             OrdenRecuperacion v = tabla.getSelectionModel().getSelectedItem();
             if (v == null) throw new IllegalArgumentException("Seleccione una orden");
+            if ("Finalizada".equalsIgnoreCase(v.getEstado())) {
+                throw new IllegalStateException("R1: Una solicitud Finalizada no puede eliminarse.");
+            }
             Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
             confirmacion.setTitle("Confirmar eliminación");
             confirmacion.setHeaderText("¿Eliminar solicitud " + v.getCodigo() + "?");
@@ -136,13 +223,12 @@ public class MainController {
             if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
                 return;
             }
-            if (v instanceof RecuperacionDisco disco) {
-                daoDisco.eliminar(disco);
-            } else if (v instanceof RecuperacionMemoria memoria) {
-                daoMemoria.eliminar(memoria);
-            }
+
+            // Reemplaza los dos if/instanceof de los DAOs por una sola llamada:
+            repository.eliminar(v);
+
             cargar();
-            lblEstado.setText("Solicitud " + v.getCodigo() + " eliminado correctamente.");
+            lblEstado.setText("Solicitud " + v.getCodigo() + " eliminada correctamente.");
 
         } catch (Exception e) {
             error(e);
@@ -153,6 +239,4 @@ public class MainController {
         lblEstado.setText("Error: "+ e.getMessage());
         new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait();
     }
-
-
 }

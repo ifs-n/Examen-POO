@@ -38,16 +38,24 @@
                   </HBox>
                   <HBox prefHeight="100.0" prefWidth="200.0" spacing="10.0">
                      <children>
+                        <Label fx:id="lblTotalSolicitudes" text="Total Solictantes" />
+                        <Label fx:id="lblSumaValores" text="Suma valores" />
+                     </children>
+                     <padding>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                     </padding>
+                  </HBox>
+                  <HBox prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+                     <children>
                         <VBox prefHeight="200.0" prefWidth="100.0" spacing="10.0">
                            <children>
-                              <Button mnemonicParsing="false" text="Actualizar" />
-                              <Button mnemonicParsing="false" text="Eliminar" />
+                              <Button mnemonicParsing="false" onAction="#editar" text="Editar" />
+                              <Button mnemonicParsing="false" onAction="#eliminar" text="Eliminar" />
                            </children>
                         </VBox>
                         <VBox prefHeight="200.0" prefWidth="100.0" spacing="10.0">
                            <children>
-                              <Button mnemonicParsing="false" text="Agregar" />
-                              <Button mnemonicParsing="false" text="LImpiar" />
+                              <Button mnemonicParsing="false" onAction="#agregar" text="Agregar" />
                            </children>
                         </VBox>
                         <VBox prefHeight="610.0" prefWidth="252.0" spacing="12.0">
