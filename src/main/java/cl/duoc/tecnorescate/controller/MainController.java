@@ -1,4 +1,5 @@
 package cl.duoc.tecnorescate.controller;
+import cl.duoc.tecnorescate.connection.ConexionBD;
 import cl.duoc.tecnorescate.model.*;
 import cl.duoc.tecnorescate.dao.*;
 import javafx.beans.property.SimpleStringProperty;
@@ -6,9 +7,12 @@ import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.collections.*;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.*;
 
 
 public class MainController {
@@ -42,7 +46,10 @@ public class MainController {
         cmbTipos.setValue("Todos");
         configBuscador();
         clmCodigo.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getCodigo()));
-        clmEntidad.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getSolicitante()));
+        clmEntidad.setCellValueFactory(d -> {
+            String cod = d.getValue().getSolicitante();
+            return new SimpleStringProperty(nombresSolicitantes.getOrDefault(cod, cod));
+        });
         clmEstado.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getEstado()));
         clmResumen.setCellValueFactory(d -> {
             OrdenRecuperacion orden = d.getValue();
@@ -56,6 +63,8 @@ public class MainController {
         cargar();
     }
 
+    private Map<String, String> nombresSolicitantes = new HashMap<>();
+
     private void configBuscador(){
         listaFiltrada = new FilteredList<>(listaMaestra, orden -> true);
         tabla.setItems(listaFiltrada);
@@ -65,7 +74,7 @@ public class MainController {
 
     private void aplicarBuscador() {
         String textoBusqueda = (txtBuscar.getText() == null) ? "" : txtBuscar.getText().toLowerCase().trim();
-        String tipoSeleccion = (cmbTipos.getValue() == null) ? "" : cmbTipos.getValue();
+        String tipoSeleccion = (cmbTipos.getValue() == null) ? "Todos" : cmbTipos.getValue();
         listaFiltrada.setPredicate(orden ->{
             boolean coincideTipo = switch (tipoSeleccion){
                 case "Recuperacion Disco" -> orden instanceof RecuperacionDisco;
@@ -75,14 +84,22 @@ public class MainController {
             if (!coincideTipo){
                 return false;
             }
-            String codigoEntidad = orden.getCodigo().toLowerCase();
-            String nombreEntidad = (orden.getSolicitante() != null) ? orden.getSolicitante().toLowerCase() : "";
-            return codigoEntidad.contains(textoBusqueda) || orden.getCodigo().toLowerCase().contains(textoBusqueda);
+            if(textoBusqueda.isEmpty()){
+                return true;
+            }
+            String codigoOrden = (orden.getCodigo() != null)? orden.getCodigo().toLowerCase() :"";
+            String codigoSolicitante = (orden.getSolicitante() != null) ? orden.getSolicitante() : "";
+            String nombreSolicitante = nombresSolicitantes.getOrDefault(codigoSolicitante, "").toLowerCase();
+
+            return codigoOrden.contains(textoBusqueda)
+                    || codigoSolicitante.toLowerCase().contains(textoBusqueda)
+                    || nombreSolicitante.contains(textoBusqueda);
         });
     }
 
     private void cargar(){
         try {
+            nombresSolicitantes = obtenerMapaSolicitantes();
             List<OrdenRecuperacion> todasLasOrdenes = new ArrayList<>();
             todasLasOrdenes.addAll(daoDisco.listar());
             todasLasOrdenes.addAll(daoMemoria.listar());
@@ -91,6 +108,19 @@ public class MainController {
         } catch (Exception e){
             error(e);
         }
+    }
+
+    private Map<String, String> obtenerMapaSolicitantes() throws SQLException {
+        Map<String, String> mapa = new HashMap<>();
+        String sql = "SELECT codigo, nombre FROM Solicitante";
+        try (Connection conn = ConexionBD.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                mapa.put(rs.getString("codigo"), rs.getString("nombre"));
+            }
+        }
+        return mapa;
     }
 
     @FXML
@@ -112,7 +142,7 @@ public class MainController {
                 daoMemoria.eliminar(memoria);
             }
             cargar();
-            lblEstado.setText("Solicitud" + v.getCodigo() + " eliminado correctamente.");
+            lblEstado.setText("Solicitud " + v.getCodigo() + " eliminado correctamente.");
 
         } catch (Exception e) {
             error(e);
