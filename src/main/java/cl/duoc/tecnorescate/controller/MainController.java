@@ -9,7 +9,7 @@ import javafx.collections.*;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
+
 
 public class MainController {
     @FXML
@@ -37,12 +37,12 @@ public class MainController {
 
 
     @FXML
-    private void initialize(){
+    public void initialize(){
         cmbTipos.getItems().addAll("Todos","Recuperacion Disco","Recuperacion Memoria");
         cmbTipos.setValue("Todos");
         configBuscador();
         clmCodigo.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getCodigo()));
-        clmEntidad.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getSolicitante().getNombre()));
+        clmEntidad.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getSolicitante()));
         clmEstado.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getEstado()));
         clmResumen.setCellValueFactory(d -> {
             OrdenRecuperacion orden = d.getValue();
@@ -53,17 +53,7 @@ public class MainController {
         });
         clmTipo.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getTipo()));
         clmValor.setCellValueFactory(d -> new javafx.beans.property.SimpleDoubleProperty(d.getValue().calcularValor()));
-        tabla.getSelectionModel().selectedItemProperty().addListener((obs, ant, act) -> {
-            if (act != null) mostrar(act);
-        });
         cargar();
-
-
-    }
-
-
-    private void mostrar(OrdenRecuperacion v){
-
     }
 
     private void configBuscador(){
@@ -85,9 +75,9 @@ public class MainController {
             if (!coincideTipo){
                 return false;
             }
-            String codigoEntidad = orden.getSolicitante().getCodigo().toLowerCase();
-            String nombreEntidad = orden.getSolicitante().getNombre().toLowerCase();
-            return  codigoEntidad.contains(textoBusqueda) || nombreEntidad.contains(textoBusqueda);
+            String codigoEntidad = orden.getCodigo().toLowerCase();
+            String nombreEntidad = (orden.getSolicitante() != null) ? orden.getSolicitante().toLowerCase() : "";
+            return codigoEntidad.contains(textoBusqueda) || orden.getCodigo().toLowerCase().contains(textoBusqueda);
         });
     }
 
@@ -99,6 +89,32 @@ public class MainController {
             todasLasOrdenes.sort(Comparator.comparing(OrdenRecuperacion::getCodigo));
             listaMaestra.setAll(todasLasOrdenes);
         } catch (Exception e){
+            error(e);
+        }
+    }
+
+    @FXML
+    private void eliminar() {
+        try {
+            OrdenRecuperacion v = tabla.getSelectionModel().getSelectedItem();
+            if (v == null) throw new IllegalArgumentException("Seleccione una orden");
+            Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+            confirmacion.setTitle("Confirmar eliminación");
+            confirmacion.setHeaderText("¿Eliminar solicitud " + v.getCodigo() + "?");
+            confirmacion.setContentText("Esta accion eliminará el registro de la base de datos.");
+
+            if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+                return;
+            }
+            if (v instanceof RecuperacionDisco disco) {
+                daoDisco.eliminar(disco);
+            } else if (v instanceof RecuperacionMemoria memoria) {
+                daoMemoria.eliminar(memoria);
+            }
+            cargar();
+            lblEstado.setText("Solicitud" + v.getCodigo() + " eliminado correctamente.");
+
+        } catch (Exception e) {
             error(e);
         }
     }
