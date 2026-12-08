@@ -185,10 +185,16 @@ public class ControllerSolicitudes {
                 if (nombreNuevo.isEmpty() || correoNuevo.isEmpty()) {
                     throw new IllegalArgumentException("Ingrese nombre y correo del nuevo solicitante.");
                 }
-                if (!correoNuevo.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
-                    throw new IllegalArgumentException("Ingrese un correo válido (ej: usuario@dominio.cl).");
-                }
-                codigoSolicitante = String.format("ENT-%04d", repository.listarSolicitantes().size() + 1);
+                // 🔥🔥🔥🔥 ESTO HAY QUE MOVERLO AL DAO DEL SOLICITANTE ESTA AQUI PARA QUE FUNCIONE POR AHORA.
+
+                int maxNum = repository.listarSolicitantes().stream()
+                        .map(Solicitante::getCodigo)
+                        .filter(c -> c != null && c.matches("^ENT-[0-9]{4}$"))
+                        .mapToInt(c -> Integer.parseInt(c.substring(4)))
+                        .max()
+                        .orElse(0);
+
+                codigoSolicitante = String.format("ENT-%04d", maxNum + 1);
             } else {
                 codigoSolicitante = seleccionSolicitante;
             }
