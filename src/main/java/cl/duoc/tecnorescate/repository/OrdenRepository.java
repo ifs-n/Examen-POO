@@ -126,6 +126,7 @@ public class OrdenRepository {
         }
         return (int) discoDAO.listar().stream()
                 .filter(o -> codigoSolicitante.equalsIgnoreCase(o.getSolicitante()))
+                .filter(o -> !"Finalizada".equalsIgnoreCase(o.getEstado()))
                 .count();
     }
 
@@ -135,6 +136,7 @@ public class OrdenRepository {
         }
         return (int) memoriaDAO.listar().stream()
                 .filter(o -> codigoSolicitante.equalsIgnoreCase(o.getSolicitante()))
+                .filter(o -> !"Finalizada".equalsIgnoreCase(o.getEstado()))
                 .count();
     }
 
