@@ -36,6 +36,7 @@ public class SolicitanteDAO {
         return lista;
     }
 
+
     public void guardar(Solicitante solicitante) {
         String sql = """
                 INSERT INTO Solicitante (codigo, nombre, correo)
