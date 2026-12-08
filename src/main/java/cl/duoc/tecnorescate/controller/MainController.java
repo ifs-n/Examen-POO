@@ -53,6 +53,7 @@ public class MainController {
         cmbTipos.setValue("Todos");
         configBuscador();
         configurarEstilosFilas();
+        txtBuscar.setPromptText("Buscar por entidad (ENT-0001) o nombre...");
         clmCodigo.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getCodigo()));
         clmEntidad.setCellValueFactory(d -> {
             String cod = d.getValue().getSolicitante();
@@ -103,24 +104,23 @@ public class MainController {
     private void aplicarBuscador() {
         String textoBusqueda = (txtBuscar.getText() == null) ? "" : txtBuscar.getText().toLowerCase().trim();
         String tipoSeleccion = (cmbTipos.getValue() == null) ? "Todos" : cmbTipos.getValue();
-        listaFiltrada.setPredicate(orden ->{
-            boolean coincideTipo = switch (tipoSeleccion){
+        listaFiltrada.setPredicate(orden -> {
+            boolean coincideTipo = switch (tipoSeleccion) {
                 case "Recuperacion Disco" -> orden instanceof RecuperacionDisco;
                 case "Recuperacion Memoria" -> orden instanceof RecuperacionMemoria;
                 default -> true;
             };
-            if (!coincideTipo){
+            if (!coincideTipo) {
                 return false;
             }
-            if(textoBusqueda.isEmpty()){
+            if (textoBusqueda.isEmpty()) {
                 return true;
             }
-            String codigoOrden = (orden.getCodigo() != null)? orden.getCodigo().toLowerCase() :"";
+
             String codigoSolicitante = (orden.getSolicitante() != null) ? orden.getSolicitante() : "";
             String nombreSolicitante = nombresSolicitantes.getOrDefault(codigoSolicitante, "").toLowerCase();
 
-            return codigoOrden.contains(textoBusqueda)
-                    || codigoSolicitante.toLowerCase().contains(textoBusqueda)
+            return codigoSolicitante.toLowerCase().contains(textoBusqueda)
                     || nombreSolicitante.contains(textoBusqueda);
         });
     }
