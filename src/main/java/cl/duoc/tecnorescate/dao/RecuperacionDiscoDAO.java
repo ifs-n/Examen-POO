@@ -60,7 +60,7 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
                 lista.add(orden);
             }
         }catch (SQLException e){
-            System.out.println("Error de conexion al listar: " +e.getMessage());
+            throw new AccesoDatosException("Error al listar recuperaciones disco: " + e.getMessage());
         }
         return lista;
     }
@@ -123,7 +123,7 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
             }
 
         } catch (SQLException e) {
-            System.err.println("Error de conexión al guardar recuperación de disco: " + e.getMessage());
+            throw new AccesoDatosException("Error de conexión al guardar orden de recuperacion disco: " + e.getMessage());
         }
     }
 
@@ -183,7 +183,7 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
             }
 
         } catch (SQLException e) {
-            System.err.println("Error de conexión al actualizar recuperación de disco: " + e.getMessage());
+            throw new AccesoDatosException("Error al actualizar orden de recuperacion disco: " + e.getMessage());
         }
     }
 
@@ -229,7 +229,7 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
             }
 
         } catch (SQLException e) {
-            System.err.println("Error de conexión al eliminar recuperación de disco: " + e.getMessage());
+            throw new AccesoDatosException("Error al eliminar orden de recuperacion disco: " + e.getMessage());
         }
     }
 
@@ -295,7 +295,7 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
             }
 
         } catch (SQLException e) {
-            System.err.println("Error al buscar órdenes de recuperación de disco: " + e.getMessage());
+            throw new AccesoDatosException("Error al buscar ordenes de recuperación: " + e.getMessage());
         }
 
         return resultados;

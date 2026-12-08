@@ -61,7 +61,7 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
             }
 
         } catch (SQLException e) {
-            System.out.println("Error de conexion al listar recuperacion de memoria: " + e.getMessage());
+            throw new AccesoDatosException("Error al listar recuperacion memoria: " + e.getMessage());
         }
 
         return lista;
@@ -125,7 +125,7 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
             }
 
         } catch (SQLException e) {
-            System.err.println("Error de conexión al guardar recuperación de memoria: " + e.getMessage());
+            throw new AccesoDatosException("Error al guardar orden de recuperacion memoria: " + e.getMessage());
         }
     }
 
@@ -185,7 +185,7 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
             }
 
         } catch (SQLException e) {
-            System.err.println("Error de conexión al actualizar recuperación de memoria: " + e.getMessage());
+            throw new AccesoDatosException("Error al actualizar orden de recuperacion memoria: " + e.getMessage());
         }
     }
 
@@ -233,7 +233,7 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
             }
 
         } catch (SQLException e) {
-            System.err.println("Error de conexión al eliminar recuperación de memoria: " + e.getMessage());
+            throw new AccesoDatosException("Error al eliminar orden de recuperacion memoria: " + e.getMessage());
         }
     }
 
@@ -299,7 +299,7 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
             }
 
         } catch (SQLException e) {
-            System.err.println("Error al buscar órdenes de recuperación de memoria: " + e.getMessage());
+            throw new AccesoDatosException("Error al buscar orden de recuperacion memoria: " + e.getMessage());
         }
 
         return resultados;
