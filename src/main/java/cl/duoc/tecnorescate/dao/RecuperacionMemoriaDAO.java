@@ -95,6 +95,11 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
             try (PreparedStatement psOrden = conn.prepareStatement(sqlOrden);
                  PreparedStatement psMemoria = conn.prepareStatement(sqlMemoria)) {
 
+                String codigoOrden = orden.getCodigo();
+                if (codigoOrden == null || codigoOrden.isBlank()) {
+                    codigoOrden = generarSiguienteCodigoOrden(conn);
+                    orden.setCodigo(codigoOrden);
+                }
                 psOrden.setString(1, orden.getCodigo());
                 psOrden.setString(2, orden.getDescripcion());
                 psOrden.setInt(3, orden.getCantidadEquipos());
@@ -303,5 +308,28 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
         }
 
         return resultados;
+    }
+
+    private String generarSiguienteCodigoOrden(Connection conn) throws SQLException {
+        String sqlMax = """
+            SELECT COALESCE(MAX(CAST(SUBSTRING(codigo, 5) AS UNSIGNED)), 0) AS max_num
+            FROM OrdenRecuperacion
+            WHERE codigo REGEXP '^REC-[0-9]{4}$'
+            """;
+
+        try (PreparedStatement psMax = conn.prepareStatement(sqlMax);
+             ResultSet rs = psMax.executeQuery()) {
+
+            int siguienteNumero = 1;
+            if (rs.next()) {
+                siguienteNumero = rs.getInt("max_num") + 1;
+            }
+
+            if (siguienteNumero > 9999) {
+                throw new IllegalStateException("Se alcanzó el límite máximo de códigos REC-9999.");
+            }
+
+            return String.format("REC-%04d", siguienteNumero);
+        }
     }
 }
