@@ -14,7 +14,7 @@ import java.util.List;
 
 public class OrdenRepository {
 
-    private static final int MAX_ORDENES_POR_TIPO = 5;
+    private static final int MAX_ORDENES_POR_SOLICITANTE = 5;
     private static final int ORDENES_PARA_DESCUENTO = 3;
     private static final double PORCENTAJE_DESCUENTO = 0.10;
     private static final int MAX_GLOBAL_DISCO_ACTIVAS = 10;
@@ -65,15 +65,16 @@ public class OrdenRepository {
 
         String codigoSolicitante = orden.getSolicitante();
 
+        if (contarOrdenesActivasSolicitante(codigoSolicitante) >= MAX_ORDENES_POR_SOLICITANTE) {
+            throw new IllegalStateException(
+                    "El solicitante ya alcanzó el máximo de " + MAX_ORDENES_POR_SOLICITANTE + " solicitudes activas (sin contar finalizadas)."
+            );
+        }
+
         if (orden instanceof RecuperacionDisco disco) {
             if (contarTotalDiscosActivos() >= MAX_GLOBAL_DISCO_ACTIVAS) {
                 throw new IllegalStateException(
                         "Capacidad máxima alcanzada: no pueden existir más de " + MAX_GLOBAL_DISCO_ACTIVAS + " solicitudes de disco activas."
-                );
-            }
-            if (contarOrdenesDisco(codigoSolicitante) >= MAX_ORDENES_POR_TIPO) {
-                throw new IllegalStateException(
-                        "El solicitante ya alcanzó el máximo de " + MAX_ORDENES_POR_TIPO + " órdenes activas de recuperación de disco."
                 );
             }
             discoDAO.guardar(disco);
@@ -81,11 +82,6 @@ public class OrdenRepository {
             if (contarTotalMemoriasActivas() >= MAX_GLOBAL_MEMORIA_ACTIVAS) {
                 throw new IllegalStateException(
                         "Capacidad máxima alcanzada: no pueden existir más de " + MAX_GLOBAL_MEMORIA_ACTIVAS + " solicitudes de memoria activas."
-                );
-            }
-            if (contarOrdenesMemoria(codigoSolicitante) >= MAX_ORDENES_POR_TIPO) {
-                throw new IllegalStateException(
-                        "El solicitante ya alcanzó el máximo de " + MAX_ORDENES_POR_TIPO + " órdenes activas de recuperación de memoria."
                 );
             }
             memoriaDAO.guardar(memoria);
@@ -151,6 +147,10 @@ public class OrdenRepository {
                 .filter(o -> codigoSolicitante.equalsIgnoreCase(o.getSolicitante()))
                 .filter(o -> !"Finalizada".equalsIgnoreCase(o.getEstado()))
                 .count();
+    }
+
+    public int contarOrdenesActivasSolicitante(String codigoSolicitante) {
+        return contarOrdenesDisco(codigoSolicitante) + contarOrdenesMemoria(codigoSolicitante);
     }
 
     public boolean aplicaDescuento(String codigoSolicitante) {
