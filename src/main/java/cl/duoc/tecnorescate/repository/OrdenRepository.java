@@ -19,24 +19,16 @@ public class OrdenRepository {
     private static final double PORCENTAJE_DESCUENTO = 0.10;
     private static final int MAX_GLOBAL_DISCO_ACTIVAS = 10;
     private static final int MAX_GLOBAL_MEMORIA_ACTIVAS = 8;
+    public static final String REGEX_CORREO = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
 
     private final RecuperacionDiscoDAO discoDAO;
     private final RecuperacionMemoriaDAO memoriaDAO;
     private final SolicitanteDAO solicitanteDAO;
 
-
-
     public OrdenRepository() {
         this.discoDAO = new RecuperacionDiscoDAO();
         this.memoriaDAO = new RecuperacionMemoriaDAO();
         this.solicitanteDAO = new SolicitanteDAO();
-    }
-
-
-    public OrdenRepository(RecuperacionDiscoDAO discoDAO, RecuperacionMemoriaDAO memoriaDAO, SolicitanteDAO solicitanteDAO) {
-        this.discoDAO = discoDAO;
-        this.memoriaDAO = memoriaDAO;
-        this.solicitanteDAO = solicitanteDAO;
     }
 
     public List<OrdenRecuperacion> listarTodas() {
@@ -50,20 +42,15 @@ public class OrdenRepository {
         return todas;
     }
 
-    public List<RecuperacionDisco> listarDiscos() {
-        return discoDAO.listar();
-    }
-
-    public List<RecuperacionMemoria> listarMemorias() {
-        return memoriaDAO.listar();
-    }
-
     public void guardar(OrdenRecuperacion orden) {
         if (orden == null) {
             throw new IllegalArgumentException("La orden no puede ser nula.");
         }
 
         String codigoSolicitante = orden.getSolicitante();
+        if (codigoSolicitante == null || codigoSolicitante.isBlank()) {
+            throw new IllegalArgumentException("La orden debe tener un solicitante asignado.");
+        }
 
         if (contarOrdenesActivasSolicitante(codigoSolicitante) >= MAX_ORDENES_POR_SOLICITANTE) {
             throw new IllegalStateException(
@@ -118,25 +105,21 @@ public class OrdenRepository {
         }
     }
 
-    public List<OrdenRecuperacion> buscar(String criterio) {
-        List<OrdenRecuperacion> resultados = new ArrayList<>();
-        resultados.addAll(discoDAO.buscar(criterio));
-        resultados.addAll(memoriaDAO.buscar(criterio));
-        resultados.sort(Comparator.comparing(
-                OrdenRecuperacion::getCodigo,
-                Comparator.nullsLast(String::compareToIgnoreCase)
-        ));
-        return resultados;
-    }
-
-
     public boolean existeSolicitante(String codigo, String nombre, String correo) {
-        return solicitanteDAO.listarTodos().stream().anyMatch(s ->
-                (codigo != null && codigo.equalsIgnoreCase(s.getCodigo())) ||
-                        (nombre != null && correo != null
-                                && nombre.trim().equalsIgnoreCase(s.getNombre().trim())
-                                && correo.trim().equalsIgnoreCase(s.getCorreo().trim()))
-        );
+        String nombreLimpio = (nombre != null) ? nombre.trim() : null;
+        String correoLimpio = (correo != null) ? correo.trim() : null;
+
+        return solicitanteDAO.listarTodos().stream().anyMatch(s -> {
+            boolean mismoCodigo = codigo != null && !codigo.isBlank()
+                    && s.getCodigo() != null && codigo.trim().equalsIgnoreCase(s.getCodigo().trim());
+
+            boolean mismoNombreYCorreo = nombreLimpio != null && correoLimpio != null
+                    && s.getNombre() != null && s.getCorreo() != null
+                    && nombreLimpio.equalsIgnoreCase(s.getNombre().trim())
+                    && correoLimpio.equalsIgnoreCase(s.getCorreo().trim());
+
+            return mismoCodigo || mismoNombreYCorreo;
+        });
     }
 
     public int contarOrdenesDisco(String codigoSolicitante) {
@@ -167,7 +150,6 @@ public class OrdenRepository {
         int totalOrdenes = contarOrdenesDisco(codigoSolicitante) + contarOrdenesMemoria(codigoSolicitante);
         return totalOrdenes >= ORDENES_PARA_DESCUENTO;
     }
-
 
     public double calcularValorFinal(OrdenRecuperacion orden) {
         if (orden == null) {
@@ -208,8 +190,6 @@ public class OrdenRepository {
                 .count();
     }
 
-    // --- Solicitantes ---
-
     public List<Solicitante> listarSolicitantes() {
         return solicitanteDAO.listarTodos();
     }
@@ -218,16 +198,19 @@ public class OrdenRepository {
         if (solicitante == null) {
             throw new IllegalArgumentException("El solicitante no puede ser nulo.");
         }
+        if (solicitante.getNombre() == null || solicitante.getNombre().isBlank()
+                || solicitante.getCorreo() == null || solicitante.getCorreo().isBlank()) {
+            throw new IllegalArgumentException("El nombre y el correo del solicitante son obligatorios.");
+        }
+        if (!solicitante.getCorreo().trim().matches(REGEX_CORREO)) {
+            throw new IllegalArgumentException("El correo del solicitante no tiene un formato válido.");
+        }
         if (existeSolicitante(solicitante.getCodigo(), solicitante.getNombre(), solicitante.getCorreo())) {
             throw new IllegalStateException(
                     "Ya existe un solicitante registrado con ese código o con el mismo nombre y correo."
             );
         }
         solicitanteDAO.guardar(solicitante);
-    }
-
-    public List<Solicitante> buscarSolicitantes(String nombre) {
-        return solicitanteDAO.buscarPorNombre(nombre);
     }
 }
 

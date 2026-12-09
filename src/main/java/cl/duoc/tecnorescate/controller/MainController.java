@@ -1,5 +1,4 @@
 package cl.duoc.tecnorescate.controller;
-import cl.duoc.tecnorescate.connection.ConexionBD;
 import cl.duoc.tecnorescate.model.*;
 import cl.duoc.tecnorescate.dao.*;
 import cl.duoc.tecnorescate.repository.OrdenRepository;
@@ -15,10 +14,6 @@ import javafx.collections.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.*;
 
 

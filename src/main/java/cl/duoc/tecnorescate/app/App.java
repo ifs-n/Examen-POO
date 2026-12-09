@@ -1,4 +1,4 @@
-package cl.duoc.tecnorescate;
+package cl.duoc.tecnorescate.app;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -26,9 +26,7 @@ public class App extends Application {
         primaryStage.show();
     }
 
-    public static void main(String[] args) {
-        launch(args);
-    }
+
 }
 
 

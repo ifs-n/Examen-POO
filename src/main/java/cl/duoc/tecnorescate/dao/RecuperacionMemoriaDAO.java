@@ -40,11 +40,8 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
                 String estado = rs.getString("estado");
                 String solicitante = rs.getString("solicitante");
                 String medio = rs.getString("medio");
-
-                // En la BD los valores de entrega son 'digital' o 'copia física'
                 boolean entrega = "copia física".equalsIgnoreCase(rs.getString("entrega"));
 
-                String nombreSolicitante = rs.getString("nombre_solicitante");
 
                 RecuperacionMemoria orden = new RecuperacionMemoria(
                         codigo,
@@ -118,9 +115,9 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
                 try {
                     conn.rollback();
                 } catch (SQLException rollbackEx) {
-                    System.err.println("Error al hacer rollback: " + rollbackEx.getMessage());
+                    throw new AccesoDatosException("Error al hacer rollback: " + e.getMessage(), e);
                 }
-                System.err.println("Error al guardar recuperación de memoria: " + e.getMessage());
+                throw new AccesoDatosException("Error al guardar recuperación de memoria: " + e.getMessage(), e);
             } finally {
                 try {
                     conn.setAutoCommit(true);
@@ -178,9 +175,9 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
                 try {
                     conn.rollback();
                 } catch (SQLException rollbackEx) {
-                    System.err.println("Error al hacer rollback: " + rollbackEx.getMessage());
+                    throw new AccesoDatosException("Error al hacer rollback: " + e.getMessage(), e);
                 }
-                System.err.println("Error al actualizar recuperación de memoria: " + e.getMessage());
+                throw new AccesoDatosException("Error al actualizar recuperación de memoria: " + e.getMessage(), e);
             } finally {
                 try {
                     conn.setAutoCommit(true);
@@ -226,9 +223,9 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
                 try {
                     conn.rollback();
                 } catch (SQLException rollbackEx) {
-                    System.err.println("Error al hacer rollback: " + rollbackEx.getMessage());
+                    throw new AccesoDatosException("Error al hacer rollback: " + e.getMessage(), e);
                 }
-                System.err.println("Error al eliminar recuperación de memoria: " + e.getMessage());
+                throw new AccesoDatosException("Error al eliminar recuperación de memoria: " + e.getMessage(), e);
             } finally {
                 try {
                     conn.setAutoCommit(true);
@@ -287,7 +284,6 @@ public class RecuperacionMemoriaDAO implements OrdenDAO<RecuperacionMemoria>{
                     String solicitante = rs.getString("solicitante");
                     String medio = rs.getString("medio");
                     boolean entrega = "copia física".equalsIgnoreCase(rs.getString("entrega"));
-                    String nombreSolicitante = rs.getString("nombre_solicitante");
 
                     RecuperacionMemoria orden = new RecuperacionMemoria(
                             codigo,

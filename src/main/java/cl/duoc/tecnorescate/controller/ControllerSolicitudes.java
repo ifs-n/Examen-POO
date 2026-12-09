@@ -1,5 +1,4 @@
 package cl.duoc.tecnorescate.controller;
-import cl.duoc.tecnorescate.connection.ConexionBD;
 
 import cl.duoc.tecnorescate.model.OrdenRecuperacion;
 import cl.duoc.tecnorescate.model.RecuperacionDisco;
@@ -11,30 +10,25 @@ import javafx.scene.control.*;
 import javafx.collections.*;
 import javafx.stage.Stage;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.*;
 
 public class ControllerSolicitudes {
 
     @FXML
-    private ComboBox<String> cmbEstado,cmbSolicitud,cmbTipo,cmbPrioridad,cmbMedio,cmbEntrega;
+    private ComboBox<String> cmbEstado, cmbSolicitud, cmbTipo, cmbPrioridad, cmbMedio, cmbEntrega;
 
     @FXML
-    private Label lblMensaje,lblGigabytes,lblPrioridad,lblMedio,lblEntrega;
+    private Label lblMensaje, lblGigabytes, lblPrioridad, lblMedio, lblEntrega;
 
     @FXML
-    private TextField txtCantidad,txtCodigo,txtCorreo,txtDescripcion,txtNombre,txtGigabytes;
+    private TextField txtCantidad, txtCodigo, txtCorreo, txtDescripcion, txtNombre, txtGigabytes;
 
-    private Map<String,String[]> datosSolicitantes = new HashMap<>();
+    private final Map<String, String[]> datosSolicitantes = new HashMap<>();
     private OrdenRecuperacion ordenEdicion = null;
-
     private final OrdenRepository repository = new OrdenRepository();
 
     @FXML
-    public void initialize(){
+    public void initialize() {
         cmbTipo.getItems().setAll("Recuperacion Disco", "Recuperacion Memoria");
         cmbTipo.getSelectionModel().selectFirst();
         cmbEstado.getItems().setAll("Pendiente", "En proceso", "Finalizada");
@@ -46,10 +40,14 @@ public class ControllerSolicitudes {
         cmbMedio.setValue("USB");
         cmbEntrega.getItems().setAll("digital", "copia fisica");
         cmbEntrega.setValue("digital");
+
         cargarSolictantesExistentes();
+
         cmbTipo.valueProperty().addListener((obs, anterior, nuevo) -> actualizarSegunTipo(nuevo));
         actualizarSegunTipo(cmbTipo.getValue());
+
         cmbSolicitud.valueProperty().addListener((obs, anterior, codigoSel) -> autocompletarSolicitante(codigoSel));
+
         lblMensaje.setText("Complete los datos de la solicitud.");
         txtCodigo.setDisable(true);
 
@@ -79,7 +77,7 @@ public class ControllerSolicitudes {
         cmbEntrega.setManaged(!esDisco);
     }
 
-    private void cargarSolictantesExistentes(){
+    private void cargarSolictantesExistentes() {
         datosSolicitantes.clear();
         cmbSolicitud.getItems().clear();
         cmbSolicitud.getItems().add("Nuevo Solicitante");
@@ -91,7 +89,7 @@ public class ControllerSolicitudes {
         cmbSolicitud.setValue("Nuevo Solicitante");
     }
 
-    private void autocompletarSolicitante(String seleccion){
+    private void autocompletarSolicitante(String seleccion) {
         if (seleccion == null || "Nuevo Solicitante".equals(seleccion)) {
             txtNombre.clear();
             txtCorreo.clear();
@@ -124,7 +122,7 @@ public class ControllerSolicitudes {
             cmbEstado.getItems().setAll("En proceso", "Finalizada");
         } else if ("Finalizada".equalsIgnoreCase(estadoActual)) {
             cmbEstado.getItems().setAll("Finalizada");
-            cmbEstado.setDisable(true); // No puede volver a ningún estado anterior
+            cmbEstado.setDisable(true);
         }
 
         cmbEstado.setValue(estadoActual);
@@ -177,6 +175,9 @@ public class ControllerSolicitudes {
             if (ordenEdicion != null && codigo.isEmpty()) {
                 throw new IllegalArgumentException("El código de la orden a editar no puede estar vacío.");
             }
+            if (ordenEdicion == null && !"Pendiente".equalsIgnoreCase(estado)) {
+                throw new IllegalArgumentException("Una solicitud nueva debe iniciar en estado 'Pendiente'.");
+            }
 
             int cantidad = Integer.parseInt(cantidadTexto);
             if (cantidad <= 0 || cantidad > 100) {
@@ -186,11 +187,20 @@ public class ControllerSolicitudes {
             boolean esNuevoSolicitante = "Nuevo Solicitante".equals(seleccionSolicitante);
             String nombreNuevo = txtNombre.getText().trim();
             String correoNuevo = txtCorreo.getText().trim();
-            String codigoSolicitante = esNuevoSolicitante ? "TEMP" : seleccionSolicitante;
 
-            if (esNuevoSolicitante && (nombreNuevo.isEmpty() || correoNuevo.isEmpty())) {
-                throw new IllegalArgumentException("Ingrese nombre y correo del nuevo solicitante.");
+            if (esNuevoSolicitante) {
+                if (nombreNuevo.isEmpty() || correoNuevo.isEmpty()) {
+                    throw new IllegalArgumentException("Ingrese nombre y correo del nuevo solicitante.");
+                }
+
             }
+
+            if (!esNuevoSolicitante && (seleccionSolicitante == null || seleccionSolicitante.isBlank())) {
+                throw new IllegalArgumentException("Seleccione un solicitante.");
+            }
+
+            String codigoSolicitante = esNuevoSolicitante ? null : seleccionSolicitante;
+            String codigoOrden = (ordenEdicion == null) ? null : codigo;
 
             OrdenRecuperacion orden;
 
@@ -204,7 +214,7 @@ public class ControllerSolicitudes {
                     throw new IllegalArgumentException("Los Gigabytes deben ser mayores a 0.");
                 }
                 boolean prioridad = "urgente".equalsIgnoreCase(cmbPrioridad.getValue());
-                orden = new RecuperacionDisco(codigo, descripcion, cantidad, estado, codigoSolicitante, gigabytes, prioridad);
+                orden = new RecuperacionDisco(codigoOrden, descripcion, cantidad, estado, codigoSolicitante, gigabytes, prioridad);
 
             } else {
                 String medio = cmbMedio.getValue();
@@ -212,19 +222,11 @@ public class ControllerSolicitudes {
                     throw new IllegalArgumentException("Seleccione el tipo de memoria (USB o SD).");
                 }
                 boolean entregaFisica = "copia fisica".equalsIgnoreCase(cmbEntrega.getValue());
-                orden = new RecuperacionMemoria(codigo, descripcion, cantidad, estado, codigoSolicitante, medio, entregaFisica);
+                orden = new RecuperacionMemoria(codigoOrden, descripcion, cantidad, estado, codigoSolicitante, medio, entregaFisica);
             }
 
             if (ordenEdicion != null) {
                 validarTransicionEstado(ordenEdicion.getEstado(), estado);
-            } else {
-
-                if (orden instanceof RecuperacionDisco && repository.contarTotalDiscosActivos() >= 10) {
-                    throw new IllegalStateException("Capacidad máxima alcanzada: no pueden existir más de 10 solicitudes de disco activas.");
-                }
-                if (orden instanceof RecuperacionMemoria && repository.contarTotalMemoriasActivas() >= 8) {
-                    throw new IllegalStateException("Capacidad máxima alcanzada: no pueden existir más de 8 solicitudes de memoria activas.");
-                }
             }
 
             if (esNuevoSolicitante) {
@@ -235,11 +237,10 @@ public class ControllerSolicitudes {
 
             if (ordenEdicion == null) {
                 repository.guardar(orden);
+                txtCodigo.setText(orden.getCodigo());
             } else {
                 repository.actualizar(orden);
             }
-
-
 
             ((Stage) txtCodigo.getScene().getWindow()).close();
 
@@ -260,7 +261,6 @@ public class ControllerSolicitudes {
         }
     }
 
-
     private void mostrarError(String mensaje) {
         lblMensaje.setText(mensaje);
         Alert alerta = new Alert(Alert.AlertType.ERROR);
@@ -273,7 +273,7 @@ public class ControllerSolicitudes {
     @FXML
     private void limpiar() {
         if (ordenEdicion == null) {
-            txtCodigo.clear();
+            cargarPreviewCodigoOrden();
             cmbTipo.setValue("Recuperacion Disco");
             cmbEstado.setValue("Pendiente");
         }
