@@ -179,8 +179,8 @@ public class ControllerSolicitudes {
             }
 
             int cantidad = Integer.parseInt(cantidadTexto);
-            if (cantidad <= 0) {
-                throw new IllegalArgumentException("La cantidad debe ser mayor a 0.");
+            if (cantidad <= 0 || cantidad > 100) {
+                throw new IllegalArgumentException("La cantidad de equipos debe estar entre 1 y 100.");
             }
 
             boolean esNuevoSolicitante = "Nuevo Solicitante".equals(seleccionSolicitante);
@@ -238,6 +238,8 @@ public class ControllerSolicitudes {
             } else {
                 repository.actualizar(orden);
             }
+
+
 
             ((Stage) txtCodigo.getScene().getWindow()).close();
 
