@@ -145,9 +145,6 @@ public class OrdenRepository {
         return totalOrdenes >= ORDENES_PARA_DESCUENTO;
     }
 
-    public double calcularPorcentajeDescuento(String codigoSolicitante) {
-        return aplicaDescuento(codigoSolicitante) ? PORCENTAJE_DESCUENTO : 0.0;
-    }
 
     public double calcularValorFinal(OrdenRecuperacion orden) {
         if (orden == null) {
@@ -159,6 +156,21 @@ public class OrdenRepository {
             return valorTotal * (1.0 - PORCENTAJE_DESCUENTO);
         }
         return valorTotal;
+    }
+
+    public String obtenerProximoCodigoOrden() {
+        int maxNum = listarTodas().stream()
+                .map(OrdenRecuperacion::getCodigo)
+                .filter(c -> c != null && c.matches("^REC-[0-9]{4}$"))
+                .mapToInt(c -> Integer.parseInt(c.substring(4)))
+                .max()
+                .orElse(0);
+
+        if (maxNum >= 9999) {
+            throw new IllegalStateException("Se alcanzó el límite máximo de códigos REC-9999.");
+        }
+
+        return String.format("REC-%04d", maxNum + 1);
     }
 
     // --- Solicitantes ---

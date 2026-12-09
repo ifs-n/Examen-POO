@@ -51,6 +51,11 @@ public class ControllerSolicitudes {
         actualizarSegunTipo(cmbTipo.getValue());
         cmbSolicitud.valueProperty().addListener((obs, anterior, codigoSel) -> autocompletarSolicitante(codigoSel));
         lblMensaje.setText("Complete los datos de la solicitud.");
+        txtCodigo.setDisable(true);
+
+        if (ordenEdicion == null) {
+            cargarPreviewCodigoOrden();
+        }
     }
 
     private void actualizarSegunTipo(String tipo) {
@@ -166,8 +171,11 @@ public class ControllerSolicitudes {
             String estado = cmbEstado.getValue();
             String seleccionSolicitante = cmbSolicitud.getValue();
 
-            if (codigo.isEmpty() || descripcion.isEmpty() || cantidadTexto.isEmpty()) {
-                throw new IllegalArgumentException("Complete código, descripción y cantidad de equipos.");
+            if (descripcion.isEmpty() || cantidadTexto.isEmpty()) {
+                throw new IllegalArgumentException("Complete descripción y cantidad de equipos.");
+            }
+            if (ordenEdicion != null && codigo.isEmpty()) {
+                throw new IllegalArgumentException("El código de la orden a editar no puede estar vacío.");
             }
 
             int cantidad = Integer.parseInt(cantidadTexto);
@@ -180,21 +188,13 @@ public class ControllerSolicitudes {
             String nombreNuevo = txtNombre.getText().trim();
             String correoNuevo = txtCorreo.getText().trim();
 
-
             if (esNuevoSolicitante) {
                 if (nombreNuevo.isEmpty() || correoNuevo.isEmpty()) {
                     throw new IllegalArgumentException("Ingrese nombre y correo del nuevo solicitante.");
                 }
-                // 🔥🔥🔥🔥 ESTO HAY QUE MOVERLO AL DAO DEL SOLICITANTE ESTA AQUI PARA QUE FUNCIONE POR AHORA.
-
-                int maxNum = repository.listarSolicitantes().stream()
-                        .map(Solicitante::getCodigo)
-                        .filter(c -> c != null && c.matches("^ENT-[0-9]{4}$"))
-                        .mapToInt(c -> Integer.parseInt(c.substring(4)))
-                        .max()
-                        .orElse(0);
-
-                codigoSolicitante = String.format("ENT-%04d", maxNum + 1);
+                Solicitante nuevoSolicitante = new Solicitante(null, nombreNuevo, correoNuevo);
+                repository.guardarSolicitante(nuevoSolicitante);
+                codigoSolicitante = nuevoSolicitante.getCodigo();
             } else {
                 codigoSolicitante = seleccionSolicitante;
             }
@@ -226,11 +226,6 @@ public class ControllerSolicitudes {
                 validarTransicionEstado(ordenEdicion.getEstado(), estado);
             }
 
-
-            if (esNuevoSolicitante) {
-                repository.guardarSolicitante(new Solicitante(codigoSolicitante, nombreNuevo, correoNuevo));
-            }
-
             if (ordenEdicion == null) {
                 repository.guardar(orden);
             } else {
@@ -245,6 +240,17 @@ public class ControllerSolicitudes {
             mostrarError(e.getMessage());
         }
     }
+
+    private void cargarPreviewCodigoOrden() {
+        try {
+            String proximoCodigo = repository.obtenerProximoCodigoOrden();
+            txtCodigo.setText(proximoCodigo);
+        } catch (Exception e) {
+            txtCodigo.clear();
+            txtCodigo.setPromptText("Se asignará al guardar");
+        }
+    }
+
 
     private void mostrarError(String mensaje) {
         lblMensaje.setText(mensaje);
