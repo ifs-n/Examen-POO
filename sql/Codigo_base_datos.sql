@@ -48,3 +48,30 @@ CREATE TABLE RecuperacionMemoria (
                                      CONSTRAINT RecMem_medio_CK CHECK (medio IN ('USB', 'SD')),
                                      CONSTRAINT RecMem_ent_CK CHECK (entrega IN ('digital', 'copia física'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Insert de datos a la base
+
+INSERT INTO Solicitante (codigo, nombre, correo) VALUES
+                                                     ('ENT-0001', 'Camila Rojas', 'camila.rojas@correo.cl'),
+                                                     ('ENT-0002', 'Diego Morales', 'diego.morales@empresa.cl');
+
+
+INSERT INTO OrdenRecuperacion (codigo, descripcion, cantidad_de_equipos, estado, Solicitante_codigo) VALUES
+                                                                                                         ('REC-0001', 'HDD SATA con partición corrupta y sectores dañados', 1, 'Pendiente', 'ENT-0001'),
+                                                                                                         ('REC-0002', 'SSD NVMe con borrado accidental de archivos contables', 2, 'En proceso', 'ENT-0001'),
+                                                                                                         ('REC-0003', 'Pendrive USB con sistema de archivos RAW', 3, 'Pendiente', 'ENT-0002'),
+                                                                                                         ('REC-0004', 'Tarjeta SD de cámara con fotos eliminadas', 1, 'Finalizada', 'ENT-0002');
+
+
+INSERT INTO RecuperacionDisco (OrdenRecuperacion_codigo, gigabytes, prioridad) VALUES
+                                                                                   ('REC-0001', 250, 'normal'),
+                                                                                   ('REC-0002', 480, 'urgente');
+
+INSERT INTO RecuperacionMemoria (OrdenRecuperacion_codigo, medio, entrega) VALUES
+                                                                               ('REC-0003', 'USB', 'digital'),
+                                                                               ('REC-0004', 'SD', 'copia física');
+-- Creacion usuario
+
+CREATE USER IF NOT EXISTS 'alumno_java'@'localhost' IDENTIFIED BY 'ExamenPOO_2026';
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON `tecnorescate`.* TO 'alumno_java'@'localhost';

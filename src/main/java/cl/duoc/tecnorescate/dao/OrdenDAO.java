@@ -1,8 +1,5 @@
 package cl.duoc.tecnorescate.dao;
 
-
-import cl.duoc.tecnorescate.model.OrdenRecuperacion;
-
 import java.util.List;
 
 public interface OrdenDAO <T>{

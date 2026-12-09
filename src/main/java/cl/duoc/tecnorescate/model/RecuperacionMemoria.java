@@ -32,7 +32,6 @@ public final class RecuperacionMemoria extends OrdenRecuperacion implements Resu
         this.entrega = entrega;
     }
 
-    // No entiendo porqué no nos enseñaron a usar switch?? 🫪🫪🫪🫪🫪
     private int obternerTarifaMedio(){
         if (medio == null){
             throw new IllegalArgumentException("El medio no puede estar vacío");

@@ -41,10 +41,7 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
                 String estado = rs.getString("estado");
                 String solicitante = rs.getString("solicitante");
                 int gigabyte = rs.getInt("gigabyte");
-                // eso cambia retorna true o false dependiendo de la prioridad i guess
                 boolean prioridad = "urgente".equalsIgnoreCase(rs.getString("prioridad"));
-
-                String nombreSolicitante = rs.getString("nombre_solicitante");
 
                 RecuperacionDisco orden = new RecuperacionDisco(
                         codigo,
@@ -116,9 +113,9 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
                 try {
                     conn.rollback();
                 } catch (SQLException rollbackEx) {
-                    System.err.println("Error al hacer rollback: " + rollbackEx.getMessage());
+                    throw new AccesoDatosException("Error al hacer rollback: " + e.getMessage(), e);
                 }
-                System.err.println("Error al guardar recuperación de disco: " + e.getMessage());
+                throw new AccesoDatosException("Error al guardar recuperación de disco: " + e.getMessage(), e);
             } finally {
                 try {
                     conn.setAutoCommit(true);
@@ -128,7 +125,7 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
             }
 
         } catch (SQLException e) {
-            throw new AccesoDatosException("Error de conexión al guardar orden de recuperacion disco: " + e.getMessage());
+            throw new AccesoDatosException("Error de conexión al guardar orden de recuperacion disco: " + e.getMessage(), e);
         }
     }
 
@@ -176,9 +173,9 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
                 try {
                     conn.rollback();
                 } catch (SQLException rollbackEx) {
-                    System.err.println("Error al hacer rollback: " + rollbackEx.getMessage());
+                    throw new AccesoDatosException("Error al hacer rollback: " + e.getMessage(), e);
                 }
-                System.err.println("Error al actualizar recuperación de disco: " + e.getMessage());
+                throw new AccesoDatosException("Error al actualizar recuperación de disco: " + e.getMessage(), e);
             } finally {
                 try {
                     conn.setAutoCommit(true);
@@ -222,9 +219,9 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
                 try {
                     conn.rollback();
                 } catch (SQLException rollbackEx) {
-                    System.err.println("Error al hacer rollback: " + rollbackEx.getMessage());
+                    throw new AccesoDatosException("Error al hacer rollback: " + e.getMessage(), e);
                 }
-                System.err.println("Error al eliminar recuperación de disco: " + e.getMessage());
+                throw new AccesoDatosException("Error al eliminar recuperación de disco: " + e.getMessage(), e);
             } finally {
                 try {
                     conn.setAutoCommit(true);
@@ -283,7 +280,6 @@ public class RecuperacionDiscoDAO implements OrdenDAO<RecuperacionDisco>{
                     String solicitante = rs.getString("solicitante");
                     int gigabyte = rs.getInt("gigabyte");
                     boolean prioridad = "urgente".equalsIgnoreCase(rs.getString("prioridad"));
-                    String nombreSolicitante = rs.getString("nombre_solicitante");
 
                     RecuperacionDisco orden = new RecuperacionDisco(
                             codigo,
