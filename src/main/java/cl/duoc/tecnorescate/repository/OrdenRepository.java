@@ -129,6 +129,16 @@ public class OrdenRepository {
         return resultados;
     }
 
+
+    public boolean existeSolicitante(String codigo, String nombre, String correo) {
+        return solicitanteDAO.listarTodos().stream().anyMatch(s ->
+                (codigo != null && codigo.equalsIgnoreCase(s.getCodigo())) ||
+                        (nombre != null && correo != null
+                                && nombre.trim().equalsIgnoreCase(s.getNombre().trim())
+                                && correo.trim().equalsIgnoreCase(s.getCorreo().trim()))
+        );
+    }
+
     public int contarOrdenesDisco(String codigoSolicitante) {
         if (codigoSolicitante == null || codigoSolicitante.isBlank()) {
             return 0;
@@ -205,6 +215,14 @@ public class OrdenRepository {
     }
 
     public void guardarSolicitante(Solicitante solicitante) {
+        if (solicitante == null) {
+            throw new IllegalArgumentException("El solicitante no puede ser nulo.");
+        }
+        if (existeSolicitante(solicitante.getCodigo(), solicitante.getNombre(), solicitante.getCorreo())) {
+            throw new IllegalStateException(
+                    "Ya existe un solicitante registrado con ese código o con el mismo nombre y correo."
+            );
+        }
         solicitanteDAO.guardar(solicitante);
     }
 

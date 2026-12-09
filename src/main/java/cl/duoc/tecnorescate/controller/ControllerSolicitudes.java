@@ -184,19 +184,12 @@ public class ControllerSolicitudes {
             }
 
             boolean esNuevoSolicitante = "Nuevo Solicitante".equals(seleccionSolicitante);
-            String codigoSolicitante;
             String nombreNuevo = txtNombre.getText().trim();
             String correoNuevo = txtCorreo.getText().trim();
+            String codigoSolicitante = esNuevoSolicitante ? "TEMP" : seleccionSolicitante;
 
-            if (esNuevoSolicitante) {
-                if (nombreNuevo.isEmpty() || correoNuevo.isEmpty()) {
-                    throw new IllegalArgumentException("Ingrese nombre y correo del nuevo solicitante.");
-                }
-                Solicitante nuevoSolicitante = new Solicitante(null, nombreNuevo, correoNuevo);
-                repository.guardarSolicitante(nuevoSolicitante);
-                codigoSolicitante = nuevoSolicitante.getCodigo();
-            } else {
-                codigoSolicitante = seleccionSolicitante;
+            if (esNuevoSolicitante && (nombreNuevo.isEmpty() || correoNuevo.isEmpty())) {
+                throw new IllegalArgumentException("Ingrese nombre y correo del nuevo solicitante.");
             }
 
             OrdenRecuperacion orden;
@@ -224,6 +217,20 @@ public class ControllerSolicitudes {
 
             if (ordenEdicion != null) {
                 validarTransicionEstado(ordenEdicion.getEstado(), estado);
+            } else {
+
+                if (orden instanceof RecuperacionDisco && repository.contarTotalDiscosActivos() >= 10) {
+                    throw new IllegalStateException("Capacidad máxima alcanzada: no pueden existir más de 10 solicitudes de disco activas.");
+                }
+                if (orden instanceof RecuperacionMemoria && repository.contarTotalMemoriasActivas() >= 8) {
+                    throw new IllegalStateException("Capacidad máxima alcanzada: no pueden existir más de 8 solicitudes de memoria activas.");
+                }
+            }
+
+            if (esNuevoSolicitante) {
+                Solicitante nuevoSolicitante = new Solicitante(null, nombreNuevo, correoNuevo);
+                repository.guardarSolicitante(nuevoSolicitante);
+                orden.setSolicitante(nuevoSolicitante.getCodigo());
             }
 
             if (ordenEdicion == null) {
